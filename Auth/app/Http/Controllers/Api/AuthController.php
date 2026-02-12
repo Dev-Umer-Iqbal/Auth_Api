@@ -13,6 +13,13 @@ class AuthController extends Controller
     // Naya User (Lisa ya koi B2B Client) banane ke liye
     public function register(Request $request)
     {
+        $request->validate([
+        'name' => 'required|string|max:255',
+        'email' => 'required|string|email|max:255|unique:users',
+        'password' => 'required|string|min:8',
+    ]);
+
+
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
@@ -20,13 +27,11 @@ class AuthController extends Controller
         ]);
 
         // Token banana taake user login reh sake
-        $token = $user->createToken('auth_token')->plainTextToken;
+        
 
         return response()->json([
-            'message' => 'User registered successfully!',
-            'access_token' => $token,
-            'token_type' => 'Bearer',
-        ]);
+            'message' => 'Account created successfully! Please login to continue.',
+        ], 201);
     }
 
     // Login karne ke liye
@@ -51,10 +56,10 @@ class AuthController extends Controller
     public function logout(Request $request)
 {
     // User ka maujooda token delete karna
-    $request->user()->currentAccessToken()->delete();
+    $request->user()->tokens()->delete();
 
     return response()->json([
-        'message' => 'Successfully logged out! Token deleted.'
+        'message' => 'Successfully logged out!.'
     ]);
 }
 
@@ -91,7 +96,7 @@ public function destroy(Request $request)
     $user = $request->user();
     
     // Tokens delete karein phir user
-    $user->tokens()->delete();
+    $user->currentAccessToken()->delete();
     $user->delete();
 
     return response()->json([
